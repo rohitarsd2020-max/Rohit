@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookEase — Online Booking Platform</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script>
+tailwind.config={theme:{extend:{colors:{primary:{50:'#f0fdfa',100:'#ccfbf1',200:'#99f6e4',300:'#5eead4',400:'#2dd4bf',500:'#14b8a6',600:'#0d9488',700:'#0f766e',800:'#115e59',900:'#134e4a'},accent:{50:'#fff7ed',100:'#ffedd5',200:'#fed7aa',300:'#fdba74',400:'#fb923c',500:'#f97316',600:'#ea580c',700:'#c2410c'},slate:{850:'#162032'}},fontFamily:{display:['Space Grotesk','sans-serif'],body:['DM Sans','sans-serif']}}}}
+</script>
+<style>
+:root{--sidebar-w:260px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#f1f5f9;color:#0f172a;overflow-x:hidden}
+h1,h2,h3,h4,h5,h6{font-family:'Space Grotesk',sans-serif}
+.sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,#0f172a 0%,#1e293b 100%);transition:transform .3s ease;position:fixed;top:0;left:0;height:100vh;z-index:50;overflow-y:auto}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:#334155;border-radius:4px}
+.sidebar-link{display:flex;align-items:center;gap:12px;padding:10px 20px;color:#94a3b8;font-size:.9rem;border-radius:8px;margin:2px 12px;transition:all .2s;cursor:pointer}
+.sidebar-link:hover{color:#e2e8f0;background:rgba(255,255,255,.06)}
+.sidebar-link.active{color:#fff;background:linear-gradient(135deg,#0d9488,#0f766e);box-shadow:0 4px 15px rgba(13,148,136,.3)}
+.sidebar-link i{width:20px;text-align:center;font-size:.95rem}
+.main-wrap{margin-left:var(--sidebar-w);min-height:100vh;transition:margin .3s}
+.topbar{height:64px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:40}
+.card{background:#fff;border-radius:14px;border:1px solid #e2e8f0;transition:all .25s}
+.card:hover{box-shadow:0 8px 30px rgba(0,0,0,.08);transform:translateY(-2px)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:10px;font-weight:600;font-size:.875rem;cursor:pointer;border:none;transition:all .2s}
+.btn-primary{background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff}
+.btn-primary:hover{box-shadow:0 4px 20px rgba(13,148,136,.35);transform:translateY(-1px)}
+.btn-accent{background:linear-gradient(135deg,#ea580c,#c2410c);color:#fff}
+.btn-accent:hover{box-shadow:0 4px 20px rgba(234,88,12,.35);transform:translateY(-1px)}
+.btn-outline{background:transparent;border:2px solid #0d9488;color:#0d9488}
+.btn-outline:hover{background:#0d9488;color:#fff}
+.btn-ghost{background:transparent;color:#64748b}
+.btn-ghost:hover{background:#f1f5f9;color:#0f172a}
+.btn-danger{background:#dc2626;color:#fff}
+.btn-danger:hover{background:#b91c1c}
+.btn-sm{padding:6px 14px;font-size:.8rem;border-radius:8px}
+.input{width:100%;padding:10px 14px;border:2px solid #e2e8f0;border-radius:10px;font-size:.9rem;font-family:'DM Sans',sans-serif;transition:border .2s;background:#fff}
+.input:focus{outline:none;border-color:#0d9488;box-shadow:0 0 0 3px rgba(13,148,136,.1)}
+select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:600}
+.badge-pending{background:#fef3c7;color:#92400e}
+.badge-confirmed{background:#d1fae5;color:#065f46}
+.badge-rejected{background:#fee2e2;color:#991b1b}
+.badge-completed{background:#e0e7ff;color:#3730a3}
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:14px 20px;border-radius:12px;color:#fff;font-size:.875rem;font-weight:500;display:flex;align-items:center;gap:10px;animation:slideInRight .3s ease;box-shadow:0 8px 30px rgba(0,0,0,.15);max-width:380px}
+.toast-success{background:linear-gradient(135deg,#059669,#047857)}
+.toast-error{background:linear-gradient(135deg,#dc2626,#b91c1c)}
+.toast-info{background:linear-gradient(135deg,#0d9488,#0f766e)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s}
+.modal-box{background:#fff;border-radius:16px;max-width:560px;width:90%;max-height:85vh;overflow-y:auto;animation:scaleIn .25s ease;box-shadow:0 25px 60px rgba(0,0,0,.2)}
+.compare-bar{position:fixed;bottom:0;left:var(--sidebar-w);right:0;background:#0f172a;color:#fff;padding:12px 28px;display:flex;align-items:center;justify-content:space-between;z-index:45;animation:slideUp .3s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes slideInRight{from{opacity:0;transform:translateX(80px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .5s ease both}
+.fade-up-d1{animation-delay:.1s}
+.fade-up-d2{animation-delay:.2s}
+.fade-up-d3{animation-delay:.3s}
+.hero-bg{background:linear-gradient(135deg,#134e4a 0%,#0f766e 40%,#115e59 100%);position:relative;overflow:hidden}
+.hero-bg::before{content:'';position:absolute;top:-50%;right:-20%;width:600px;height:600px;border-radius:50%;background:rgba(45,212,191,.12)}
+.hero-bg::after{content:'';position:absolute;bottom:-30%;left:-10%;width:400px;height:400px;border-radius:50%;background:rgba(249,115,22,.08)}
+.email-mock{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden}
+.email-header{background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff;padding:20px 24px}
+.email-body{padding:24px}
+.table-wrap{overflow-x:auto;border-radius:12px;border:1px solid #e2e8f0}
+.table-wrap table{width:100%;border-collapse:collapse}
+.table-wrap th{background:#f8fafc;padding:12px 16px;text-align:left;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:#64748b;font-weight:600;border-bottom:2px solid #e2e8f0}
+.table-wrap td{padding:12px 16px;border-bottom:1px solid #f1f5f9;font-size:.875rem}
+.table-wrap tr:hover td{background:#f8fafc}
+.stat-card{background:linear-gradient(135deg,#fff,#f8fafc);border:1px solid #e2e8f0;border-radius:14px;padding:20px 24px}
+@media(max-width:768px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main-wrap{margin-left:0}.compare-bar{left:0}}
+.hamburger{display:none;background:none;border:none;font-size:1.3rem;color:#334155;cursor:pointer}
+@media(max-width:768px){.hamburger{display:block}}
+.provider-card-img{height:140px;background:linear-gradient(135deg,#99f6e4,#5eead4);display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:#0f766e;border-radius:14px 14px 0 0}
+.stars{color:#f59e0b;font-size:.8rem}
+</style>
+</head>
+<body>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Modal Container -->
+<div id="modalContainer"></div>
+
+<!-- Compare Bar -->
+<div id="compareBar" class="compare-bar" style="display:none"></div>
+
+<!-- Sidebar -->
+<nav class="sidebar" id="sidebar">
+  <div class="p-5 border-b border-white/10">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center">
+        <i class="fa-solid fa-calendar-check text-white text-sm"></i>
+      </div>
+      <span class="text-white font-display font-bold text-lg tracking-tight">BookEase</span>
+    </div>
+  </div>
+  <div class="py-4" id="sidebarLinks"></div>
+  <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-white/10" id="sidebarUser"></div>
+</nav>
+
+<!-- Main Content -->
+<div class="main-wrap" id="mainWrap">
+  <header class="topbar" id="topbar">
+    <div class="flex items-center gap-4">
+      <button class="hamburger" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+      <div class="relative" id="topSearch"></div>
+    </div>
+    <div class="flex items-center gap-3" id="topRight"></div>
+  </header>
+  <main class="p-6 md:p-8" id="mainContent"></main>
+</div>
+
+<script>
+/* ============================================================
+   DATABASE LAYER — localStorage simulation
+   ============================================================ */
+const DB = {
+  get(k) { try { return JSON.parse(localStorage.getItem('be_'+k)) || null; } catch(e) { return null; } },
+  set(k, v) { localStorage.setItem('be_'+k, JSON.stringify(v)); },
+  getList(k) { return this.get(k) || []; },
+  addToList(k, item) { const l = this.getList(k); item.id = l.length ? Math.max(...l.map(i=>i.id))+1 : 1; l.push(item); this.set(k, l); return item; },
+  updateInList(k, id, updates) { const l = this.getList(k); const i = l.findIndex(x=>x.id===id); if(i>=0) { Object.assign(l[i], updates); this.set(k, l); return l[i]; } return null; },
+  removeFromList(k, id) { const l = this.getList(k).filter(x=>x.id!==id); this.set(k, l); },
+  findInList(k, id) { return this.getList(k).find(x=>x.id===id) || null; }
+};
+
+/* ============================================================
+   SEED DATA
+   ============================================================ */
+function seedData() {
+  if (DB.get('seeded')) return;
+  const users = [
+    {id:1,name:'Admin',email:'admin@bookease.com',password:'admin123',role:'admin',phone:'9999999999'},
+    {id:2,name:'Dr. Sarah Mitchell',email:'sarah@bookease.com',password:'provider123',role:'provider',phone:'9876543210'},
+    {id:3,name:'Dr. James Wilson',email:'james@bookease.com',password:'provider123',role:'provider',phone:'9876543211'},
+    {id:4,name:'Dr. Priya Sharma',email:'priya@bookease.com',password:'provider123',role:'provider',phone:'9876543212'},
+    {id:5,name:'Mike AutoPro',email:'mike@bookease.com',password:'provider123',role:'provider',phone:'9876543213'},
+    {id:6,name:'Raj SpeedFix',email:'raj@bookease.com',password:'provider123',role:'provider',phone:'9876543214'},
+    {id:7,name:'Tom QuickLube',email:'tom@bookease.com',password:'provider123',role:'provider',phone:'9876543215'},
+    {id:8,name:'Lisa Style Studio',email:'lisa@bookease.com',password:'provider123',role:'provider',phone:'9876543216'},
+    {id:9,name:'Emma Glamour',email:'emma@bookease.com',password:'provider123',role:'provider',phone:'9876543217'},
+    {id:10,name:'Carlos Barber',email:'carlos@bookease.com',password:'provider123',role:'provider',phone:'9876543218'},
+    {id:11,name:'John Doe',email:'john@example.com',password:'user123',role:'user',phone:'9123456780'},
+    {id:12,name:'Jane Smith',email:'jane@example.com',password:'user123',role:'user',phone:'9123456781'},
+  ];
+  const providers = [
+    {id:1,userId:2,name:'Dr. Sarah Mitchell',serviceType:'doctor',specialization:'General Physician',location:'Downtown Medical Center, Block A',price:500,rating:4.8,experience:'12 years',icon:'fa-user-doctor',color:'#14b8a6'},
+    {id:2,userId:3,name:'Dr. James Wilson',serviceType:'doctor',specialization:'Cardiologist',location:'Heart Care Hospital, 2nd Floor',price:1200,rating:4.9,experience:'18 years',icon:'fa-heart-pulse',color:'#f43f5e'},
+    {id:3,userId:4,name:'Dr. Priya Sharma',serviceType:'doctor',specialization:'Dermatologist',location:'SkinCare Clinic, MG Road',price:800,rating:4.7,experience:'9 years',icon:'fa-hand-dots',color:'#a855f7'},
+    {id:4,userId:5,name:'AutoPro Garage',serviceType:'car',specialization:'Full Car Service',location:'Industrial Area, Shed 45',price:2500,rating:4.5,experience:'15 years',icon:'fa-car-side',color:'#3b82f6'},
+    {id:5,userId:6,name:'SpeedFix Motors',serviceType:'car',specialization:'Engine Repair & Diagnostics',location:'Highway Road, Near Flyover',price:4500,rating:4.6,experience:'20 years',icon:'fa-gears',color:'#f97316'},
+    {id:6,userId:7,name:'QuickLube Center',serviceType:'car',specialization:'Oil Change & Quick Service',location:'Service Road, Sector 12',price:1200,rating:4.3,experience:'7 years',icon:'fa-oil-can',color:'#eab308'},
+    {id:7,userId:8,name:'Style Studio',serviceType:'salon',specialization:'Haircut & Styling',location:'Fashion Street, 1st Floor',price:600,rating:4.7,experience:'10 years',icon:'fa-scissors',color:'#ec4899'},
+    {id:8,userId:9,name:'Glamour Lounge',serviceType:'salon',specialization:'Hair Coloring & Treatment',location:'Mall Road, Shop 22',price:1500,rating:4.8,experience:'14 years',icon:'fa-wand-magic-sparkles',color:'#d946ef'},
+    {id:9,userId:10,name:'The Barber Shop',serviceType:'salon',specialization:"Men's Grooming & Cuts",location:'Main Market, Near Plaza',price:350,rating:4.4,experience:'8 years',icon:'fa-face-grin-beam',color:'#06b6d4'},
+  ];
+  const services = [
+    {id:1,name:'Doctor Appointment',type:'doctor',description:'Book appointments with qualified doctors across various specializations.',icon:'fa-stethoscope',color:'#14b8a6',active:true},
+    {id:2,name:'Car Maintenance',type:'car',description:'Get your car serviced, repaired, or diagnosed by trusted mechanics.',icon:'fa-car',color:'#f97316',active:true},
+    {id:3,name:'Hair Salon Booking',type:'salon',description:'Find the best salons and barbers for your styling needs.',icon:'fa-scissors',color:'#ec4899',active:true},
+  ];
+  DB.set('users', users);
+  DB.set('providers', providers);
+  DB.set('services', services);
+  DB.set('appointments', []);
+  DB.set('emails', []);
+  DB.set('serviceRequests', []);
+  DB.set('seeded', true);
+}
+
+/* ============================================================
+   APPLICATION STATE
+   ============================================================ */
+const S = {
+  user: null,
+  page: 'home',
+  compare: [],
+  searchQ: '',
+  filterType: '',
+  bookingProvider: null,
+};
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+function esc(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function fmtDate(d) { return new Date(d).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'}); }
+function fmtTime(t) { const [h,m]=t.split(':'); const hr=parseInt(h); return `${hr>12?hr-12:hr||12}:${m} ${hr>=12?'PM':'AM'}`; }
+function today() { return new Date().toISOString().split('T')[0]; }
+function nextDays(n) { const r=[]; for(let i=1;i<=n;i++){const d=new Date();d.setDate(d.getDate()+i);r.push(d.toISOString().split('T')[0]);} return r; }
+function timeSlots() { const s=[]; for(let h=9;h<=17;h++) s.push(`${String(h).padStart(2,'0')}:00`); return s.slice(0,-1); }
+function isBooked(providerId,date,time) { return DB.getList('appointments').some(a=>a.providerId===providerId&&a.date===date&&a.time===time&&a.status!=='rejected'); }
+function genId() { return Date.now()+Math.random().toString(36).slice(2,7); }
+function getServiceIcon(type) { const s=DB.getList('services').find(x=>x.type===type); return s?s.icon:'fa-circle'; }
+function getServiceColor(type) { const s=DB.getList('services').find(x=>x.type===type); return s?s.color:'#64748b'; }
+function getServiceName(type) { const s=DB.getList('services').find(x=>x.type===type); return s?s.name:type; }
+function typeLabel(t) { return {doctor:'Doctor',car:'Car Maintenance',salon:'Hair Salon'}[t]||t; }
+function statusBadge(st) { const m={pending:['badge-pending','Pending'],confirmed:['badge-confirmed','Confirmed'],rejected:['badge-rejected','Rejected'],completed:['badge-completed','Completed']}; const[b,l]=m[st]||['badge-pending',st]; return `<span class="badge ${b}">${l}</span>`; }
+function starsHTML(r) { let h=''; for(let i=1;i<=5;i++) h+=`<i class="fa-${i<=Math.round(r)?'solid':'regular'} fa-star"></i>`; return `<span class="stars">${h}</span> <span class="text-xs text-slate-500">${r}</span>`; }
+function providerByUser(userId) { return DB.getList('providers').find(p=>p.userId===userId); }
+
+/* ============================================================
+   TOAST NOTIFICATIONS
+   ============================================================ */
+function toast(msg, type='info') {
+  const c = document.getElementById('toastContainer');
+  const icons = {success:'fa-circle-check',error:'fa-circle-xmark',info:'fa-circle-info'};
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.innerHTML = `<i class="fa-solid ${icons[type]||icons.info}"></i><span>${msg}</span>`;
+  c.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(80px)';el.style.transition='all .3s';setTimeout(()=>el.remove(),300);},3500);
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+function showModal(html) {
+  document.getElementById('modalContainer').innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-box">${html}</div></div>`;
+}
+function closeModal() { document.getElementById('modalContainer').innerHTML=''; }
+
+/* ============================================================
+   EMAIL SIMULATION
+   ============================================================ */
+function sendEmail(to, subject, body) {
+  const email = { id: genId(), to, subject, body, sentAt: new Date().toISOString(), from: 'noreply@bookease.com' };
+  const emails = DB.getList('emails');
+  emails.push(email);
+  DB.set('emails', emails);
+  return email;
+}
+function showEmailModal(email) {
+  showModal(`
+    <div class="email-mock">
+      <div class="email-header">
+        <div class="flex items-center gap-2 mb-1"><i class="fa-solid fa-envelope"></i><span class="font-bold text-sm">BookEase Confirmation</span></div>
+        <div class="text-xs opacity-80">From: ${esc(email.from)} &rarr; To: ${esc(email.to)}</div>
+        <div class="text-xs opacity-60 mt-1">${new Date(email.sentAt).toLocaleString()}</div>
+      </div>
+      <div class="email-body text-sm leading-relaxed" style="white-space:pre-line">${esc(email.body)}</div>
+    </div>
+    <div class="p-4 text-center"><button class="btn btn-primary" onclick="closeModal()">Close</button></div>
+  `);
+}
+
+/* ============================================================
+   ROUTER & RENDER
+   ============================================================ */
+function navigate(page) {
+  S.page = page;
+  if (page !== 'search') { S.compare = []; updateCompareBar(); }
+  render();
+  if (window.innerWidth < 768) { document.getElementById('sidebar').classList.remove('open'); }
+}
+
+function render() {
+  renderSidebar();
+  renderTopbar();
+  const mc = document.getElementById('mainContent');
+  const pages = {
+    home: renderHome, login: renderLogin, register: renderRegister,
+    'user-dashboard': renderUserDashboard, 'book-service': renderBookService,
+    'my-appointments': renderMyAppointments, search: renderSearch,
+    'my-emails': renderMyEmails, 'request-service': renderRequestService,
+    'provider-dashboard': renderProviderDashboard, 'provider-appointments': renderProviderAppointments,
+    'admin-dashboard': renderAdminDashboard, 'admin-users': renderAdminUsers,
+    'admin-providers': renderAdminProviders, 'admin-services': renderAdminServices,
+    'admin-appointments': renderAdminAppointments, 'admin-requests': renderAdminRequests,
+    'booking-form': renderBookingForm, compare: renderCompare,
+  };
+  const fn = pages[S.page] || renderHome;
+  mc.innerHTML = fn();
+  mc.scrollTop = 0;
+  window.scrollTo(0,0);
+  updateCompareBar();
+}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+function renderSidebar() {
+  const sl = document.getElementById('sidebarLinks');
+  const su = document.getElementById('sidebarUser');
+  if (!S.user) {
+    sl.innerHTML = `
+      <div class="sidebar-link active" onclick="navigate('home')"><i class="fa-solid fa-house"></i>Home</div>
+      <div class="sidebar-link" onclick="navigate('login')"><i class="fa-solid fa-right-to-bracket"></i>Login</div>
+      <div class="sidebar-link" onclick="navigate('register')"><i class="fa-solid fa-user-plus"></i>Register</div>
+    `;
+    su.innerHTML = '';
+    return;
+  }
+  const r = S.user.role;
+  let links = '';
+  if (r === 'user') {
+    links = `
+      <div class="sidebar-link ${S.page==='user-dashboard'?'active':''}" onclick="navigate('user-dashboard')"><i class="fa-solid fa-gauge"></i>Dashboard</div>
+      <div class="sidebar-link ${S.page==='book-service'?'active':''}" onclick="navigate('book-service')"><i class="fa-solid fa-calendar-plus"></i>Book Service</div>
+      <div class="sidebar-link ${S.page==='my-appointments'?'active':''}" onclick="navigate('my-appointments')"><i class="fa-solid fa-rectangle-list"></i>My Appointments</div>
+      <div class="sidebar-link ${S.page==='search'?'active':''}" onclick="navigate('search')"><i class="fa-solid fa-magnifying-glass"></i>Search & Compare</div>
+      <div class="sidebar-link ${S.page==='my-emails'?'active':''}" onclick="navigate('my-emails')"><i class="fa-solid fa-envelope"></i>My Emails</div>
+      <div class="sidebar-link ${S.page==='request-service'?'active':''}" onclick="navigate('request-service')"><i class="fa-solid fa-plus-circle"></i>Request New Service</div>
+    `;
+  } else if (r === 'provider') {
+    links = `
+      <div class="sidebar-link ${S.page==='provider-dashboard'?'active':''}" onclick="navigate('provider-dashboard')"><i class="fa-solid fa-gauge"></i>Dashboard</div>
+      <div class="sidebar-link ${S.page==='provider-appointments'?'active':''}" onclick="navigate('provider-appointments')"><i class="fa-solid fa-calendar-check"></i>Appointments</div>
+    `;
+  } else if (r === 'admin') {
+    links = `
+      <div class="sidebar-link ${S.page==='admin-dashboard'?'active':''}" onclick="navigate('admin-dashboard')"><i class="fa-solid fa-gauge"></i>Dashboard</div>
+      <div class="sidebar-link ${S.page==='admin-users'?'active':''}" onclick="navigate('admin-users')"><i class="fa-solid fa-users"></i>Users</div>
+      <div class="sidebar-link ${S.page==='admin-providers'?'active':''}" onclick="navigate('admin-providers')"><i class="fa-solid fa-briefcase"></i>Providers</div>
+      <div class="sidebar-link ${S.page==='admin-services'?'active':''}" onclick="navigate('admin-services')"><i class="fa-solid fa-layer-group"></i>Services</div>
+      <div class="sidebar-link ${S.page==='admin-appointments'?'active':''}" onclick="navigate('admin-appointments')"><i class="fa-solid fa-calendar-days"></i>All Appointments</div>
+      <div class="sidebar-link ${S.page==='admin-requests'?'active':''}" onclick="navigate('admin-requests')"><i class="fa-solid fa-inbox"></i>Service Requests</div>
+    `;
+  }
+  links += `<div class="sidebar-link" onclick="navigate('home')"><i class="fa-solid fa-house"></i>Home</div>`;
+  sl.innerHTML = links;
+  su.innerHTML = `
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-sm font-bold">${S.user.name.charAt(0).toUpperCase()}</div>
+      <div class="flex-1 min-w-0"><div class="text-white text-sm font-semibold truncate">${esc(S.user.name)}</div><div class="text-slate-400 text-xs">${S.user.role}</div></div>
+      <button onclick="logout()" class="text-slate-400 hover:text-red-400 transition" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+    </div>
+  `;
+}
+
+/* ============================================================
+   TOPBAR
+   ============================================================ */
+function renderTopbar() {
+  const ts = document.getElementById('topSearch');
+  const tr = document.getElementById('topRight');
+  if (S.user) {
+    ts.innerHTML = `<div class="relative"><i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i><input class="input pl-9 pr-4 py-2 text-sm w-64" placeholder="Search providers, services..." value="${esc(S.searchQ)}" onkeyup="if(event.key==='Enter'){S.searchQ=this.value;navigate('search')}"></div>`;
+    const pendingCount = S.user.role==='provider' ? DB.getList('appointments').filter(a=>{const p=providerByUser(S.user.id);return p&&a.providerId===p.id&&a.status==='pending';}).length : 0;
+    const reqCount = S.user.role==='admin' ? DB.getList('serviceRequests').filter(r=>r.status==='pending').length : 0;
+    const badge = pendingCount||reqCount ? `<span class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center">${pendingCount||reqCount}</span>` : '';
+    tr.innerHTML = `<div class="relative cursor-pointer" onclick="${S.user.role==='admin'?'navigate(\"admin-requests\")':S.user.role==='provider'?'navigate(\"provider-appointments\")':'navigate(\"my-appointments\")'}"><i class="fa-solid fa-bell text-slate-400 text-lg"></i>${badge}</div>`;
+  } else {
+    ts.innerHTML = '';
+    tr.innerHTML = `<button class="btn btn-ghost btn-sm" onclick="navigate('login')">Login</button><button class="btn btn-primary btn-sm" onclick="navigate('register')">Register</button>`;
+  }
+}
+
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+/* ============================================================
+   PAGE: HOME (Landing)
+   ============================================================ */
+function renderHome() {
+  const services = DB.getList('services').filter(s=>s.active);
+  return `
+  <div class="hero-bg rounded-2xl p-8 md:p-16 text-white mb-8 relative" style="margin:-24px -32px 32px;padding:48px 32px">
+    <div class="relative z-10 max-w-2xl">
+      <h1 class="font-display text-4xl md:text-5xl font-bold mb-4 leading-tight fade-up">Book Any Service,<br><span class="text-primary-300">In Seconds</span></h1>
+      <p class="text-slate-300 text-lg mb-8 fade-up fade-up-d1">Doctor appointments, car maintenance, hair salon visits — all in one place. Compare, book, and manage with ease.</p>
+      <div class="flex flex-wrap gap-3 fade-up fade-up-d2">
+        <button class="btn btn-accent" onclick="${S.user?'navigate(\"book-service\")':'navigate(\"register\")'}"><i class="fa-solid fa-rocket"></i>Get Started</button>
+        <button class="btn" style="background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2)" onclick="document.getElementById('servicesSection').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-arrow-down"></i>Explore Services</button>
+      </div>
+    </div>
+  </div>
+  <div id="servicesSection" class="mb-12">
+    <h2 class="font-display text-2xl font-bold mb-6">Our Services</h2>
+    <div class="grid md:grid-cols-3 gap-6">
+      ${services.map((s,i)=>`
+        <div class="card overflow-hidden cursor-pointer fade-up fade-up-d${i+1}" onclick="${S.user?`S.filterType='${s.type}';navigate('book-service')`:'navigate(\"register\")'}">
+          <div class="h-36 flex items-center justify-center text-5xl" style="background:linear-gradient(135deg,${s.color}22,${s.color}44)">
+            <i class="fa-solid ${s.icon}" style="color:${s.color}"></i>
+          </div>
+          <div class="p-5">
+            <h3 class="font-display font-bold text-lg mb-2">${esc(s.name)}</h3>
+            <p class="text-slate-500 text-sm mb-4">${esc(s.description)}</p>
+            <div class="flex items-center gap-2 text-sm font-semibold" style="color:${s.color}">Browse Providers <i class="fa-solid fa-arrow-right text-xs"></i></div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  </div>
+  <div class="mb-12">
+    <h2 class="font-display text-2xl font-bold mb-6">How It Works</h2>
+    <div class="grid md:grid-cols-4 gap-6">
+      ${[['fa-magnifying-glass','Search','Find the service and provider you need'],['fa-code-compare','Compare','Compare providers side by side on price, rating, location'],['fa-calendar-check','Book','Pick a date, time, and payment method'],['fa-envelope','Confirm','Get instant email confirmation after booking']].map(([ic,t,d],i)=>`
+        <div class="text-center fade-up fade-up-d${i+1}">
+          <div class="w-14 h-14 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center text-xl mx-auto mb-3"><i class="fa-solid ${ic}"></i></div>
+          <h4 class="font-display font-bold mb-1">${t}</h4>
+          <p class="text-slate-500 text-sm">${d}</p>
+        </div>
+      `).join('')}
+    </div>
+  </div>
+  <div class="card p-8 text-center" style="background:linear-gradient(135deg,#0f766e,#134e4a);border:none">
+    <h3 class="font-display text-2xl font-bold text-white mb-3">Ready to Book?</h3>
+    <p class="text-primary-200 mb-6">Join thousands of users who trust BookEase for their service bookings.</p>
+    <button class="btn btn-accent" onclick="${S.user?'navigate(\"book-service\")':'navigate(\"register\")'}"><i class="fa-solid fa-user-plus"></i>${S.user?'Book Now':'Create Free Account'}</button>
+  </div>`;
+}
+
+/* ============================================================
+   PAGE: LOGIN
+   ============================================================ */
+function renderLogin() {
+  return `
+  <div class="max-w-md mx-auto mt-8 fade-up">
+    <div class="card p-8">
+      <h2 class="font-display text-2xl font-bold mb-1">Welcome Back</h2>
+      <p class="text-slate-500 text-sm mb-6">Sign in to your BookEase account</p>
+      <div class="space-y-4">
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Email</label><input class="input" id="loginEmail" type="email" placeholder="you@example.com"></div>
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Password</label><input class="input" id="loginPass" type="password" placeholder="Enter password"></div>
+        <button class="btn btn-primary w-full justify-center" onclick="doLogin()">Sign In</button>
+      </div>
+      <p class="text-center text-sm text-slate-500 mt-6">Don't have an account? <a class="text-primary-600 font-semibold cursor-pointer hover:underline" onclick="navigate('register')">Register</a></p>
+      <div class="mt-6 p-4 bg-slate-50 rounded-lg text-xs text-slate-500">
+        <div class="font-semibold text-slate-700 mb-2">Demo Accounts:</div>
+        <div>Admin: admin@bookease.com / admin123</div>
+        <div>User: john@example.com / user123</div>
+        <div>Provider: sarah@bookease.com / provider123</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if (!email||!pass) return toast('Please fill in all fields','error');
+  const user = DB.getList('users').find(u=>u.email===email&&u.password===pass);
+  if (!user) return toast('Invalid email or password','error');
+  S.user = user;
+  DB.set('currentUser', user);
+  toast(`Welcome back, ${user.name}!`,'success');
+  navigate(user.role==='admin'?'admin-dashboard':user.role==='provider'?'provider-dashboard':'user-dashboard');
+}
+
+/* ============================================================
+   PAGE: REGISTER
+   ============================================================ */
+function renderRegister() {
+  return `
+  <div class="max-w-md mx-auto mt-8 fade-up">
+    <div class="card p-8">
+      <h2 class="font-display text-2xl font-bold mb-1">Create Account</h2>
+      <p class="text-slate-500 text-sm mb-6">Join BookEase and start booking services</p>
+      <div class="space-y-4">
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Full Name</label><input class="input" id="regName" placeholder="Your full name"></div>
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Email</label><input class="input" id="regEmail" type="email" placeholder="you@example.com"></div>
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Phone</label><input class="input" id="regPhone" placeholder="Phone number"></div>
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Password</label><input class="input" id="regPass" type="password" placeholder="Min 6 characters"></div>
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Register As</label>
+          <select class="input" id="regRole"><option value="user">Customer</option><option value="provider">Service Provider</option></select>
+        </div>
+        <button class="btn btn-primary w-full justify-center" onclick="doRegister()">Create Account</button>
+      </div>
+      <p class="text-center text-sm text-slate-500 mt-6">Already have an account? <a class="text-primary-600 font-semibold cursor-pointer hover:underline" onclick="navigate('login')">Sign In</a></p>
+    </div>
+  </div>`;
+}
+
+function doRegister() {
+  const name=document.getElementById('regName').value.trim(), email=document.getElementById('regEmail').value.trim(), phone=document.getElementById('regPhone').value.trim(), pass=document.getElementById('regPass').value, role=document.getElementById('regRole').value;
+  if (!name||!email||!phone||!pass) return toast('Please fill in all fields','error');
+  if (pass.length<6) return toast('Password must be at least 6 characters','error');
+  if (DB.getList('users').some(u=>u.email===email)) return toast('Email already registered','error');
+  const user = DB.addToList('users', {name,email,password:pass,role,phone});
+  S.user = user;
+  DB.set('currentUser', user);
+  toast('Account created successfully!','success');
+  navigate(role==='provider'?'provider-dashboard':'user-dashboard');
+}
+
+function logout() {
+  S.user = null;
+  DB.set('currentUser', null);
+  toast('Logged out','info');
+  navigate('home');
+}
+
+/* ============================================================
+   PROVIDER CARD COMPONENT (reusable)
+   ============================================================ */
+function providerCard(p, opts={}) {
+  const inCompare = S.compare.includes(p.id);
+  const {showCompare=false, showBook=true} = opts;
+  return `
+  <div class="card overflow-hidden">
+    <div class="provider-card-img" style="background:linear-gradient(135deg,${p.color}22,${p.color}44)">
+      <i class="fa-solid ${p.icon}"></i>
+    </div>
+    <div class="p-5">
+      <div class="flex items-start justify-between mb-2">
+        <h3 class="font-display font-bold text-base leading-tight">${esc(p.name)}</h3>
+        ${showCompare?`<button onclick="event.stopPropagation();toggleCompare(${p.id})" class="w-8 h-8 rounded-lg flex items-center justify-center text-sm transition ${inCompare?'bg-primary-600 text-white':'bg-slate-100 text-slate-400 hover:bg-primary-50 hover:text-primary-600'}" title="Compare"><i class="fa-solid fa-code-compare"></i></button>`:''}
+      </div>
+      <div class="text-xs font-semibold mb-2 px-2 py-1 rounded-md inline-block" style="background:${p.color}15;color:${p.color}">${typeLabel(p.serviceType)}</div>
+      <div class="text-sm text-slate-600 mb-1"><i class="fa-solid fa-tag w-4 text-slate-400"></i> ${esc(p.specialization)}</div>
+      <div class="text-sm text-slate-600 mb-1"><i class="fa-solid fa-location-dot w-4 text-slate-400"></i> ${esc(p.location)}</div>
+      <div class="text-sm text-slate-600 mb-2"><i class="fa-solid fa-clock w-4 text-slate-400"></i> ${p.experience} experience</div>
+      <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
+        <div>${starsHTML(p.rating)}</div>
+        <div class="font-display font-bold text-lg" style="color:${p.color}">&#8377;${p.price}</div>
+      </div>
+      ${showBook?`<button class="btn btn-primary w-full justify-center mt-4" onclick="event.stopPropagation();startBooking(${p.id})"><i class="fa-solid fa-calendar-plus"></i>Book Now</button>`:''}
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   PAGE: BOOK SERVICE (Browse providers by type)
+   ============================================================ */
+function renderBookService() {
+  const services = DB.getList('services').filter(s=>s.active);
+  const activeType = S.filterType || (services[0]?services[0].type:'');
+  const providers = DB.getList('providers').filter(p=>p.serviceType===activeType);
+  const svc = services.find(s=>s.type===activeType);
+  return `
+  <div class="fade-up">
+    <h2 class="font-display text-2xl font-bold mb-6">Book a Service</h2>
+    <div class="flex flex-wrap gap-2 mb-6">
+      ${services.map(s=>`<button class="btn ${s.type===activeType?'btn-primary':'btn-ghost'} btn-sm" onclick="S.filterType='${s.type}';render()"><i class="fa-solid ${s.icon}"></i>${esc(s.name)}</button>`).join('')}
+    </div>
+    ${svc?`<div class="card p-5 mb-6 flex items-center gap-4" style="border-left:4px solid ${svc.color}"><i class="fa-solid ${svc.icon} text-2xl" style="color:${svc.color}"></i><div><h3 class="font-display font-bold">${esc(svc.name)}</h3><p class="text-sm text-slate-500">${esc(svc.description)}</p></div><span class="ml-auto text-sm text-slate-400">${providers.length} providers</span></div>`:''}
+    ${providers.length?`<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">${providers.map(p=>providerCard(p)).join('')}</div>`:'<div class="text-center py-16 text-slate-400"><i class="fa-solid fa-briefcase text-4xl mb-3"></i><p>No providers available for this service yet.</p></div>'}
+  </div>`;
+}
+
+function startBooking(providerId) {
+  S.bookingProvider = providerId;
+  navigate('booking-form');
+}
+
+/* ============================================================
+   PAGE: BOOKING FORM
+   ============================================================ */
+function renderBookingForm() {
+  const p = DB.findInList('providers', S.bookingProvider);
+  if (!p) return `<div class="text-center py-16"><p>Provider not found.</p><button class="btn btn-primary mt-4" onclick="navigate('book-service')">Back to Services</button></div>`;
+  const dates = nextDays(14);
+  const slots = timeSlots();
+  return `
+  <div class="max-w-2xl mx-auto fade-up">
+    <button class="btn btn-ghost btn-sm mb-4" onclick="navigate('book-service')"><i class="fa-solid fa-arrow-left"></i>Back</button>
+    <div class="card p-6 mb-6 flex items-center gap-4" style="border-left:4px solid ${p.color}">
+      <div class="w-14 h-14 rounded-xl flex items-center justify-center text-xl" style="background:${p.color}15;color:${p.color}"><i class="fa-solid ${p.icon}"></i></div>
+      <div><h3 class="font-display font-bold text-lg">${esc(p.name)}</h3><p class="text-sm text-slate-500">${esc(p.specialization)} &bull; ${esc(p.location)}</p></div>
+      <div class="ml-auto font-display font-bold text-xl" style="color:${p.color}">&#8377;${p.price}</div>
+    </div>
+    <div class="card p-6">
+      <h3 class="font-display font-bold text-lg mb-4">Select Date & Time</h3>
+      <div class="mb-4">
+        <label class="text-sm font-medium text-slate-700 mb-2 block">Choose Date</label>
+        <div class="flex flex-wrap gap-2" id="dateSelector">
+          ${dates.map(d=>`<button class="btn btn-sm ${''}` + `" onclick="selectDate('${d}',this)" data-date="${d}"><div class="text-xs text-slate-400">${new Date(d).toLocaleDateString('en-IN',{weekday:'short'})}</div><div class="font-bold">${new Date(d).getDate()}</div><div class="text-xs text-slate-400">${new Date(d).toLocaleDateString('en-IN',{month:'short'})}</div></button>`).join('')}
+        </div>
+      </div>
+      <div class="mb-4" id="timeSlotArea" style="display:none">
+        <label class="text-sm font-medium text-slate-700 mb-2 block">Available Time Slots</label>
+        <div class="flex flex-wrap gap-2" id="timeSlots"></div>
+      </div>
+      <div class="mb-4" id="paymentArea" style="display:none">
+        <label class="text-sm font-medium text-slate-700 mb-2 block">Payment Method</label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="card p-4 cursor-pointer border-2 hover:border-primary-400 transition has-[:checked]:border-primary-500 has-[:checked]:bg-primary-50">
+            <input type="radio" name="payment" value="at_location" class="hidden" checked>
+            <i class="fa-solid fa-building text-primary-600 text-lg mb-2"></i>
+            <div class="font-semibold text-sm">Pay at Location</div>
+            <div class="text-xs text-slate-400">Pay at service center</div>
+          </label>
+          <label class="card p-4 cursor-pointer border-2 hover:border-primary-400 transition has-[:checked]:border-primary-500 has-[:checked]:bg-primary-50">
+            <input type="radio" name="payment" value="cash" class="hidden">
+            <i class="fa-solid fa-money-bill-wave text-accent-600 text-lg mb-2"></i>
+            <div class="font-semibold text-sm">Cash Payment</div>
+            <div class="text-xs text-slate-400">Pay cash on service</div>
+          </label>
+        </div>
+      </div>
+      <button class="btn btn-primary w-full justify-center mt-4" id="confirmBookingBtn" style="display:none" onclick="confirmBooking()"><i class="fa-solid fa-check-circle"></i>Confirm Booking</button>
+    </div>
+  </div>`;
+}
+
+let selectedDate = null, selectedTime = null;
+
+function selectDate(date, el) {
+  selectedDate = date;
+  selectedTime = null;
+  document.querySelectorAll('#dateSelector button').forEach(b=>{b.classList.remove('btn-primary');b.classList.add('btn-ghost');});
+  el.classList.remove('btn-ghost');
+  el.classList.add('btn-primary');
+  const p = DB.findInList('providers', S.bookingProvider);
+  const slots = timeSlots();
+  const area = document.getElementById('timeSlotArea');
+  area.style.display = 'block';
+  document.getElementById('timeSlots').innerHTML = slots.map(t => {
+    const booked = isBooked(p.id, date, t);
+    return `<button class="btn btn-sm ${booked?'btn-ghost opacity-40 cursor-not-allowed':'btn-outline'}" ${booked?'disabled':''} onclick="selectTime('${t}',this)">${fmtTime(t)}${booked?' <i class=\\"fa-solid fa-lock text-xs\\"></i>':''}</button>`;
+  }).join('');
+  document.getElementById('paymentArea').style.display = 'block';
+  document.getElementById('confirmBookingBtn').style.display = 'none';
+}
+
+function selectTime(time, el) {
+  selectedTime = time;
+  document.querySelectorAll('#timeSlots button').forEach(b=>{b.classList.remove('btn-primary');b.classList.add('btn-outline');});
+  el.classList.remove('btn-outline');
+  el.classList.add('btn-primary');
+  document.getElementById('confirmBookingBtn').style.display = 'flex';
+}
+
+function confirmBooking() {
+  if (!selectedDate || !selectedTime) return toast('Please select date and time','error');
+  const p = DB.findInList('providers', S.bookingProvider);
+  if (!p) return toast('Provider not found','error');
+  // DUPLICATE CHECK - no two same appointments with same provider at same time
+  if (isBooked(p.id, selectedDate, selectedTime)) {
+    toast('This slot is already booked! Please choose another time.','error');
+    return;
+  }
+  const payment = document.querySelector('input[name="payment"]:checked')?.value || 'at_location';
+  const appt = DB.addToList('appointments', {
+    bookingId: 'BE-'+genId().toUpperCase().slice(0,8),
+    userId: S.user.id,
+    providerId: p.id,
+    serviceType: p.serviceType,
+    date: selectedDate,
+    time: selectedTime,
+    paymentMethod: payment,
+    status: 'pending',
+    createdAt: new Date().toISOString()
+  });
+  // SEND EMAIL CONFIRMATION
+  const emailBody = `Dear ${S.user.name},
+
+Your booking has been placed successfully!
+
+Booking ID: ${appt.bookingId}
+Service: ${getServiceName(p.serviceType)}
+Provider: ${p.name}
+Specialization: ${p.specialization}
+Date: ${fmtDate(selectedDate)}
+Time: ${fmtTime(selectedTime)}
+Location: ${p.location}
+Amount: ₹${p.price}
+Payment: ${payment==='at_location'?'Pay at Service Location':'Cash Payment'}
+
+Status: PENDING (Waiting for provider confirmation)
+
+Please wait for the provider to confirm your appointment. You will receive another email once confirmed.
+
+Thank you for using BookEase!`;
+  const email = sendEmail(S.user.email, `Booking Confirmed — ${appt.bookingId}`, emailBody);
+  selectedDate = null; selectedTime = null;
+  showModal(`
+    <div class="p-6 text-center">
+      <div class="w-16 h-16 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-3xl mx-auto mb-4"><i class="fa-solid fa-circle-check"></i></div>
+      <h3 class="font-display text-xl font-bold mb-2">Booking Placed!</h3>
+      <p class="text-slate-500 text-sm mb-1">Booking ID: <strong>${appt.bookingId}</strong></p>
+      <p class="text-slate-500 text-sm mb-4">Your appointment is pending provider confirmation.</p>
+      <div class="flex gap-3 justify-center">
+        <button class="btn btn-outline btn-sm" onclick="closeModal();showEmailModal(${JSON.stringify(email).replace(/"/g,'&quot;')})"><i class="fa-solid fa-envelope"></i>View Email</button>
+        <button class="btn btn-primary btn-sm" onclick="closeModal();navigate('my-appointments')"><i class="fa-solid fa-rectangle-list"></i>My Appointments</button>
+      </div>
+    </div>
+  `);
+  toast('Booking placed successfully!','success');
+}
+
+/* ============================================================
+   PAGE: MY APPOINTMENTS (User)
+   ============================================================ */
+function renderMyAppointments() {
+  const appts = DB.getList('appointments').filter(a=>a.userId===S.user.id).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const providers = DB.getList('providers');
+  return `
+  <div class="fade-up">
+    <h2 class="font-display text-2xl font-bold mb-6">My Appointments</h2>
+    ${appts.length?`
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Booking ID</th><th>Provider</th><th>Service</th><th>Date</th><th>Time</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${appts.map(a=>{
+            const p=providers.find(x=>x.id===a.providerId);
+            return `<tr>
+              <td class="font-mono text-xs">${a.bookingId}</td>
+              <td class="font-semibold">${p?esc(p.name):'N/A'}</td>
+              <td>${typeLabel(a.serviceType)}</td>
+              <td>${fmtDate(a.date)}</td>
+              <td>${fmtTime(a.time)}</td>
+              <td><span class="text-xs">${a.paymentMethod==='at_location'?'At Location':'Cash'}</span></td>
+              <td>${statusBadge(a.status)}</td>
+              <td><button class="btn btn-ghost btn-sm" onclick="viewAppointment(${a.id})"><i class="fa-solid fa-eye"></i></button>${a.status==='pending'?`<button class="btn btn-ghost btn-sm text-red-500" onclick="cancelAppointment(${a.id})"><i class="fa-solid fa-xmark"></i></button>`:''}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>`:`<div class="text-center py-16 text-slate-400"><i class="fa-solid fa-calendar-xmark text-4xl mb-3"></i><p>No appointments yet.</p><button class="btn btn-primary mt-4" onclick="navigate('book-service')">Book Now</button></div>`}
+  </div>`;
+}
+
+function viewAppointment(id) {
+  const a = DB.findInList('appointments', id);
+  const p = a ? DB.findInList('providers', a.providerId) : null;
+  if (!a||!p) return;
+  showModal(`
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-4"><h3 class="font-display font-bold text-lg">Appointment Details</h3>${statusBadge(a.status)}</div>
+      <div class="space-y-3 text-sm">
+        <div class="flex justify-between"><span class="text-slate-500">Booking ID</span><span class="font-mono font-semibold">${a.bookingId}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Provider</span><span class="font-semibold">${esc(p.name)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Specialization</span><span>${esc(p.specialization)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Date</span><span>${fmtDate(a.date)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Time</span><span>${fmtTime(a.time)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Location</span><span>${esc(p.location)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Amount</span><span class="font-bold" style="color:${p.color}">&#8377;${p.price}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Payment</span><span>${a.paymentMethod==='at_location'?'Pay at Location':'Cash'}</span></div>
+      </div>
+      <button class="btn btn-primary w-full justify-center mt-6" onclick="closeModal()">Close</button>
+    </div>
+  `);
+}
+
+function cancelAppointment(id) {
+  DB.updateInList('appointments', id, {status:'rejected'});
+  toast('Appointment cancelled','info');
+  render();
+}
+
+/* ============================================================
+   PAGE: SEARCH & COMPARE
+   ============================================================ */
+function renderSearch() {
+  const q = S.searchQ.toLowerCase();
+  const ft = S.filterType;
+  let providers = DB.getList('providers');
+  if (q) {
+    providers = providers.filter(p =>
+      p.name.toLowerCase().includes(q) ||
+      p.specialization.toLowerCase().includes(q) ||
+      p.serviceType.toLowerCase().includes(q) ||
+      p.location.toLowerCase().includes(q) ||
+      typeLabel(p.serviceType).toLowerCase().includes(q)
+    );
+  }
+  if (ft) providers = providers.filter(p=>p.serviceType===ft);
+  const services = DB.getList('services').filter(s=>s.active);
+  return `
+  <div class="fade-up">
+    <h2 class="font-display text-2xl font-bold mb-4">Search & Compare</h2>
+    <div class="flex flex-wrap gap-3 mb-6">
+      <div class="relative flex-1 min-w-[200px]"><i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i><input class="input pl-9" placeholder="Search by name, specialization, location..." value="${esc(S.searchQ)}" oninput="S.searchQ=this.value;render()" id="searchInput"></div>
+      <select class="input w-auto" onchange="S.filterType=this.value;render()">
+        <option value="">All Services</option>
+        ${services.map(s=>`<option value="${s.type}" ${ft===s.type?'selected':''}>${esc(s.name)}</option>`).join('')}
+      </select>
+    </div>
+    <p class="text-sm text-slate-500 mb-4">${providers.length} provider${providers.length!==1?'s':''} found ${S.compare.length?`&bull; <span class="text-primary-600 font-semibold">${S.compare.length} selected for compare</span>`:''}</p>
+    ${providers.length?`<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">${providers.map(p=>providerCard(p,{showCompare:true})).join('')}</div>`
+    :`<div class="text-center py-16 text-slate-400"><i class="fa-solid fa-search text-4xl mb-3"></i><p>No providers match your search.</p></div>`}
+  </div>`;
+}
+
+function toggleCompare(id) {
+  const idx = S.compare.indexOf(id);
+  if (idx>=0) S.compare.splice(idx,1);
+  else { if(S.compare.length>=4) return toast('Maximum 4 providers for comparison','error'); S.compare.push(id); }
+  updateCompareBar();
+  render();
+}
+
+function updateCompareBar() {
+  const bar = document.getElementById('compareBar');
+  if (S.compare.length<2) { bar.style.display='none'; return; }
+  bar.style.display='flex';
+  const names = S.compare.map(id=>{const p=DB.findInList('providers',id);return p?p.name:'?';}).join(', ');
+  bar.innerHTML = `<div class="flex items-center gap-3"><i class="fa-solid fa-code-compare text-primary-400"></i><span class="text-sm">${S.compare.length} providers selected: <strong>${names}</strong></span></div><div class="flex gap-2"><button class="btn btn-ghost btn-sm text-white border border-white/20" onclick="S.compare=[];updateCompareBar();render()">Clear</button><button class="btn btn-primary btn-sm" onclick="navigate('compare')"><i class="fa-solid fa-table-columns"></i>Compare Now</button></div>`;
+}
+
+/* ============================================================
+   PAGE: COMPARE
+   ============================================================ */
+function renderCompare() {
+  if (S.compare.length<2) return `<div class="text-center py-16"><p>Select at least 2 providers to compare.</p><button class="btn btn-primary mt-4" onclick="navigate('search')">Go to Search</button></div>`;
+  const providers = S.compare.map(id=>DB.findInList('providers',id)).filter(Boolean);
+  return `
+  <div class="fade-up">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="font-display text-2xl font-bold">Compare Providers</h2>
+      <button class="btn btn-ghost btn-sm" onclick="navigate('search')"><i class="fa-solid fa-arrow-left"></i>Back to Search</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th class="w-40">Feature</th>${providers.map(p=>`<th class="text-center"><div class="w-10 h-10 rounded-lg flex items-center justify-center mx-auto mb-2" style="background:${p.color}15;color:${p.color}"><i class="fa-solid ${p.icon}"></i></div><div class="font-semibold text-sm">${esc(p.name)}</div></th>`).join('')}</tr></thead>
+        <tbody>
+          ${[['Service Type','serviceType',v=>typeLabel(v)],['Specialization','specialization'],['Location','location'],['Price (₹)','price',v=>`<strong style="color:#0d9488">₹${v}</strong>`],['Rating','rating',v=>starsHTML(v)],['Experience','experience',v=>v+' years']].map(([label,key,fmt])=>
+            `<tr><td class="font-medium text-slate-600">${label}</td>${providers.map(p=>`<td class="text-center">${fmt?fmt(p[key]):esc(String(p[key]))}</td>`).join('')}</tr>`
+          ).join('')}
+          <tr><td>Action</td>${providers.map(p=>`<td class="text-center"><button class="btn btn-primary btn-sm" onclick="startBooking(${p.id})"><i class="fa-solid fa-calendar-plus"></i>Book</button></td>`).join('')}</tr>
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   PAGE: MY EMAILS
+   ============================================================ */
+function renderMyEmails() {
+  const emails = DB.getList('emails').filter(e=>e.to===S.user.email).sort((a,b)=>new Date(b.sentAt)-new Date(a.sentAt));
+  return `
+  <div class="fade-up">
+    <h2 class="font-display text-2xl font-bold mb-6">My Emails</h2>
+    ${emails.length?`
+    <div class="space-y-3">
+      ${emails.map(e=>`
+        <div class="card p-4 flex items-start gap-4 cursor-pointer" onclick='showEmailModal(${JSON.stringify(e).replace(/'/g,"&#39;")})'>
+          <div class="w-10 h-10 rounded-full bg-primary-100 text-primary-600 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-envelope"></i></div>
+          <div class="flex-1 min-w-0">
+            <div class="font-semibold text-sm">${esc(e.subject)}</div>
+            <div class="text-xs text-slate-400 mt-1 truncate">${esc(e.body.split('\\n')[0])}</div>
+          </div>
+          <div class="text-xs text-slate-400 flex-shrink-0">${new Date(e.sentAt).toLocaleDateString()}</div>
+        </div>
+      `).join('')}
+    </div>`:`<div class="text-center py-16 text-slate-400"><i class="fa-solid fa-inbox text-4xl mb-3"></i><p>No emails yet. Book a service to receive confirmation.</p></div>`}
+  </div>`;
+}
+
+/* ============================================================
+   PAGE: REQUEST NEW SERVICE
+   ============================================================ */
+function renderRequestService() {
+  return `
+  <div class="max-w-lg mx-auto fade-up">
+    <h2 class="font-display text-2xl font-bold mb-2">Request New Service</h2>
+    <p class="text-slate-500 text-sm mb-6">Can't find what you're looking for? Send a request to the admin to add a new service category.</p>
+    <div class="card p-6">
+      <div class="space-y-4">
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Service Name</label><input class="input" id="reqSvcName" placeholder="e.g., Plumbing Service"></div>
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Category / Type</label><input class="input" id="reqSvcType" placeholder="e.g., plumbing (lowercase, no spaces)"></div>
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Description</label><textarea class="input" rows="3" id="reqSvcDesc" placeholder="Describe the service you want added..."></textarea></div>
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Why do you need this?</label><textarea class="input" rows="2" id="reqSvcWhy" placeholder="Explain why this service would be useful..."></textarea></div>
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Suggested Icon (FontAwesome)</label><input class="input" id="reqSvcIcon" placeholder="e.g., fa-wrench" value="fa-circle-plus"></div>
+        <button class="btn btn-primary w-full justify-center" onclick="submitServiceRequest()"><i class="fa-solid fa-paper-plane"></i>Submit Request</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function submitServiceRequest() {
+  const name=document.getElementById('reqSvcName').value.trim(), type=document.getElementById('reqSvcType').value.trim().toLowerCase().replace(/\s+/g,'_'), desc=document.getElementById('reqSvcDesc').value.trim(), why=document.getElementById('reqSvcWhy').value.trim(), icon=document.getElementById('reqSvcIcon').value.trim();
+  if (!name||!type||!desc) return toast('Please fill in name, type, and description','error');
+  if (DB.getList('services').some(s=>s.type===type)) return toast('A service with this type already exists','error');
+  DB.addToList('serviceRequests', {userId:S.user.id, userName:S.user.name, userEmail:S.user.email, name, type, description:desc, reason:why, icon:icon||'fa-circle-plus', status:'pending', createdAt:new Date().toISOString()});
+  const email = sendEmail('admin@bookease.com', `New Service Request: ${name}`, `A user has requested a new service:\n\nService Name: ${name}\nType: ${type}\nDescription: ${desc}\nReason: ${why}\nRequested By: ${S.user.name} (${S.user.email})\n\nPlease review and approve or reject this request from the Admin Panel.`);
+  toast('Service request submitted! Admin will review it.','success');
+  showModal(`
+    <div class="p-6 text-center">
+      <div class="w-16 h-16 rounded-full bg-primary-100 text-primary-600 flex items-center justify-center text-3xl mx-auto mb-4"><i class="fa-solid fa-paper-plane"></i></div>
+      <h3 class="font-display text-xl font-bold mb-2">Request Submitted</h3>
+      <p class="text-slate-500 text-sm mb-4">Your request for "${esc(name)}" has been sent to the admin. You'll receive an email once it's reviewed.</p>
+      <button class="btn btn-primary" onclick="closeModal();navigate('user-dashboard')">Back to Dashboard</button>
+    </div>
+  `);
+}
+
+/* ============================================================
+   PAGE: USER DASHBOARD
+   ============================================================ */
+function renderUserDashboard() {
+  const appts = DB.getList('appointments').filter(a=>a.userId===S.user.id);
+  const pending = appts.filter(a=>a.status==='pending').length;
+  const confirmed = appts.filter(a=>a.status==='confirmed').length;
+  const completed = appts.filter(a=>a.status==='completed').length;
+  const total = appts.length;
+  return `
+  <div class="fade-up">
+    <h2 class="font-display text-2xl font-bold mb-6">Dashboard</h2>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      ${[['fa-calendar','Total Bookings',total,'bg-primary-50 text-primary-600'],['fa-clock','Pending',pending,'bg-amber-50 text-amber-600'],['fa-circle-check','Confirmed',confirmed,'bg-green-50 text-green-600'],['fa-flag-checkered','Completed',completed,'bg-indigo-50 text-indigo-600']].map(([ic,l,v,c])=>`
+        <div class="stat-card"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl ${c} flex items-center justify-center"><i class="fa-solid ${ic}"></i></div><div><div class="text-2xl font-display font-bold">${v}</div><div class="text-xs text-slate-500">${l}</div></div></div></div>
+      `).join('')}
+    </div>
+    <h3 class="font-display font-bold text-lg mb-4">Recent Appointments</h3>
+    ${appts.length?`
+    <div class="table-wrap">
+      <table><thead><tr><th>ID</th><th>Provider</th><th>Date</th><th>Time</th><th>Status</th></tr></thead><tbody>
+      ${appts.slice(0,5).map(a=>{const p=DB.findInList('providers',a.providerId);return `<tr><td class="font-mono text-xs">${a.bookingId}</td><td class="font-semibold">${p?esc(p.name):'N/A'}</td><td>${fmtDate(a.date)}</td><td>${fmtTime(a.time)}</td><td>${statusBadge(a.status)}</td></tr>`;}).join('')}
+      </tbody></table>
+    </div>`:`<div class="text-center py-12 text-slate-400"><p>No appointments yet.</p></div>`}
+    <div class="grid md:grid-cols-2 gap-4 mt-8">
+      <div class="card p-6 cursor-pointer hover:border-primary-300" onclick="navigate('book-service')">
+        <div class="flex items-center gap-3 mb-2"><div class="w-10 h-10 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center"><i class="fa-solid fa-calendar-plus"></i></div><h4 class="font-display font-bold">Book a Service</h4></div>
+        <p class="text-sm text-slate-500">Browse doctors, car services, and salons.</p>
+      </div>
+      <div class="card p-6 cursor-pointer hover:border-primary-300" onclick="navigate('search')">
+        <div class="flex items-center gap-3 mb-2"><div class="w-10 h-10 rounded-xl bg-accent-50 text-accent-600 flex items-center justify-center"><i class="fa-solid fa-magnifying-glass"></i></div><h4 class="font-display font-bold">Search & Compare</h4></div>
+        <p class="text-sm text-slate-500">Find and compare providers side by side.</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   PAGE: PROVIDER DASHBOARD
+   ============================================================ */
+function renderProviderDashboard() {
+  const p = providerByUser(S.user.id);
+  if (!p) return `<div class="text-center py-16"><p>Your provider profile is not set up. Contact admin.</p></div>`;
+  const appts = DB.getList('appointments').filter(a=>a.providerId===p.id);
+  const pending = appts.filter(a=>a.status==='pending').length;
+  const confirmed = appts.filter(a=>a.status==='confirmed').length;
+  const todayAppts = appts.filter(a=>a.date===today()&&a.status!=='rejected');
+  return `
+  <div class="fade-up">
+    <div class="card p-6 mb-6 flex items-center gap-5" style="border-left:4px solid ${p.color}">
+      <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl" style="background:${p.color}15;color:${p.color}"><i class="fa-solid ${p.icon}"></i></div>
+      <div><h2 class="font-display text-xl font-bold">${esc(p.name)}</h2><p class="text-sm text-slate-500">${esc(p.specialization)} &bull; ${esc(p.location)}</p><div class="mt-1">${starsHTML(p.rating)}</div></div>
+      <div class="ml-auto text-right"><div class="text-2xl font-display font-bold" style="color:${p.color}">&#8377;${p.price}</div><div class="text-xs text-slate-400">per session</div></div>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      ${[['fa-calendar-days','Total',appts.length,'bg-primary-50 text-primary-600'],['fa-clock','Pending',pending,'bg-amber-50 text-amber-600'],['fa-circle-check','Confirmed',confirmed,'bg-green-50 text-green-600'],['fa-calendar-day','Today',todayAppts.length,'bg-indigo-50 text-indigo-600']].map(([ic,l,v,c])=>`
+        <div class="stat-card"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl ${c} flex items-center justify-center"><i class="fa-solid ${ic}"></i></div><div><div class="text-2xl font-display font-bold">${v}</div><div class="text-xs text-slate-500">${l}</div></div></div></div>
+      `).join('')}
+    </div>
+    ${pending?`<div class="card p-6 mb-6"><h3 class="font-display font-bold text-lg mb-4 text-amber-600"><i class="fa-solid fa-clock mr-2"></i>Pending Approvals</h3><div class="space-y-3">${appts.filter(a=>a.status==='pending').map(a=>{const u=DB.findInList('users',a.userId);return `<div class="flex items-center gap-4 p-3 bg-amber-50 rounded-xl"><div class="w-9 h-9 rounded-full bg-amber-200 text-amber-700 flex items-center justify-center font-bold text-sm">${u?u.name.charAt(0):'?'}</div><div class="flex-1"><div class="font-semibold text-sm">${u?esc(u.name):'Unknown'}</div><div class="text-xs text-slate-500">${fmtDate(a.date)} at ${fmtTime(a.time)}</div></div><button class="btn btn-primary btn-sm" onclick="providerAction(${a.id},'confirm')"><i class="fa-solid fa-check"></i>Confirm</button><button class="btn btn-danger btn-sm" onclick="providerAction(${a.id},'reject')"><i class="fa-solid fa-xmark"></i>Reject</button></div>`;}).join('')}</div></div>`:''}
+    <h3 class="font-display font-bold text-lg mb-4">Recent Appointments</h3>
+    ${appts.length?`<div class="table-wrap"><table><thead><tr><th>ID</th><th>Customer</th><th>Date</th><th>Time</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead><tbody>${appts.slice(0,10).map(a=>{const u=DB.findInList('users',a.userId);return `<tr><td class="font-mono text-xs">${a.bookingId}</td><td class="font-semibold">${u?esc(u.name):'N/A'}</td><td>${fmtDate(a.date)}</td><td>${fmtTime(a.time)}</td><td class="text-xs">${a.paymentMethod==='at_location'?'At Location':'Cash'}</td><td>${statusBadge(a.status)}</td><td>${a.status==='pending'?`<button class="btn btn-primary btn-sm" onclick="providerAction(${a.id},'confirm')">Confirm</button> <button class="btn btn-danger btn-sm" onclick="providerAction(${a.id},'reject')">Reject</button>`:a.status==='confirmed'?`<button class="btn btn-sm" style="background:#e0e7ff;color:#3730a3" onclick="providerAction(${a.id},'complete')">Complete</button>`:'-'}</td></tr>`;}).join('')}</tbody></table></div>`:'<div class="text-center py-12 text-slate-400">No appointments yet.</div>'}
+  </div>`;
+}
+
+function renderProviderAppointments() { return renderProviderDashboard(); }
+
+function providerAction(apptId, action) {
+  const a = DB.findInList('appointments', apptId);
+  if (!a) return;
+  const p = DB.findInList('providers', a.providerId);
+  const u = DB.findInList('users', a.userId);
+  if (action === 'confirm') {
+    DB.updateInList('appointments', apptId, {status:'confirmed'});
+    if (u) {
+      const em = sendEmail(u.email, `Appointment Confirmed — ${a.bookingId}`, `Dear ${u.name},\n\nYour appointment has been CONFIRMED by the provider!\n\nBooking ID: ${a.bookingId}\nProvider: ${p?p.name:'N/A'}\nDate: ${fmtDate(a.date)}\nTime: ${fmtTime(a.time)}\nLocation: ${p?p.location:'N/A'}\nPayment: ${a.paymentMethod==='at_location'?'Pay at Location':'Cash'}\n\nPlease arrive on time. Thank you!`);
+    }
+    toast('Appointment confirmed! Email sent to customer.','success');
+  } else if (action === 'reject') {
+    DB.updateInList('appointments', apptId, {status:'rejected'});
+    if (u) {
+      sendEmail(u.email, `Appointment Rejected — ${a.bookingId}`, `Dear ${u.name},\n\nUnfortunately, your appointment has been REJECTED by the provider.\n\nBooking ID: ${a.bookingId}\nProvider: ${p?p.name:'N/A'}\nDate: ${fmtDate(a.date)}\nTime: ${fmtTime(a.time)}\n\nYou may book another appointment with a different provider or time slot.`);
+    }
+    toast('Appointment rejected. Customer notified.','info');
+  } else if (action === 'complete') {
+    DB.updateInList('appointments', apptId, {status:'completed'});
+    if (u) {
+      sendEmail(u.email, `Appointment Completed — ${a.bookingId}`, `Dear ${u.name},\n\nYour appointment has been marked as COMPLETED.\n\nBooking ID: ${a.bookingId}\nProvider: ${p?p.name:'N/A'}\n\nThank you for using BookEase! We hope you had a great experience.`);
+    }
+    toast('Appointment marked as completed.','success');
+  }
+  render();
+}
+
+/* ============================================================
+   PAGE: ADMIN DASHBOARD
+   ============================================================ */
+function renderAdminDashboard() {
+  const users = DB.getList('users');
+  const providers = DB.getList('providers');
+  const appts = DB.getList('appointments');
+  const services = DB.getList('services');
+  const requests = DB.getList('serviceRequests').filter(r=>r.status==='pending');
+  const revenue = appts.filter(a=>a.status!=='rejected').reduce((s,a)=>{const p=providers.find(x=>x.id===a.providerId);return s+(p?p.price:0);},0);
+  return `
+  <div class="fade-up">
+    <h2 class="font-display text-2xl font-bold mb-6">Admin Dashboard</h2>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      ${[['fa-users','Total Users',users.length,'bg-primary-50 text-primary-600'],['fa-briefcase','Providers',providers.length,'bg-accent-50 text-accent-600'],['fa-calendar-days','Appointments',appts.length,'bg-green-50 text-green-600'],['fa-indian-rupee-sign','Revenue','₹'+revenue,'bg-amber-50 text-amber-600']].map(([ic,l,v,c])=>`
+        <div class="stat-card"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl ${c} flex items-center justify-center"><i class="fa-solid ${ic}"></i></div><div><div class="text-2xl font-display font-bold">${v}</div><div class="text-xs text-slate-500">${l}</div></div></div></div>
+      `).join('')}
+    </div>
+    ${requests.length?`<div class="card p-6 mb-6 border-l-4 border-amber-400"><h3 class="font-display font-bold text-lg mb-3 text-amber-600"><i class="fa-solid fa-inbox mr-2"></i>${requests.length} Pending Service Request${requests.length>1?'s':''}</h3><div class="space-y-2">${requests.map(r=>`<div class="flex items-center gap-3 p-3 bg-amber-50 rounded-lg"><div class="flex-1"><div class="font-semibold text-sm">${esc(r.name)}</div><div class="text-xs text-slate-500">by ${esc(r.userName)} &bull; ${new Date(r.createdAt).toLocaleDateString()}</div></div><button class="btn btn-primary btn-sm" onclick="adminHandleRequest(${r.id},'approve')"><i class="fa-solid fa-check"></i>Approve</button><button class="btn btn-danger btn-sm" onclick="adminHandleRequest(${r.id},'reject')"><i class="fa-solid fa-xmark"></i>Reject</button></div>`).join('')}</div></div>`:''}
+    <div class="grid md:grid-cols-2 gap-6">
+      <div>
+        <h3 class="font-display font-bold text-lg mb-4">Appointments by Status</h3>
+        <div class="space-y-3">
+          ${['pending','confirmed','rejected','completed'].map(st=>{const c=appts.filter(a=>a.status===st).length;const pct=appts.length?Math.round(c/appts.length*100):0;const colors={pending:'bg-amber-400',confirmed:'bg-green-500',rejected:'bg-red-400',completed:'bg-indigo-400'};return `<div><div class="flex justify-between text-sm mb-1"><span class="capitalize font-medium">${st}</span><span class="text-slate-500">${c} (${pct}%)</span></div><div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="${colors[st]} h-full rounded-full transition-all" style="width:${pct}%"></div></div></div>`;}).join('')}
+        </div>
+      </div>
+      <div>
+        <h3 class="font-display font-bold text-lg mb-4">Providers by Service</h3>
+        <div class="space-y-3">
+          ${['doctor','car','salon'].map(t=>{const c=providers.filter(p=>p.serviceType===t).length;const svc=services.find(s=>s.type===t);return `<div class="card p-4 flex items-center gap-3"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:${svc?svc.color+'15':'#f1f5f9'};color:${svc?svc.color:'#64748b'}"><i class="fa-solid ${svc?svc.icon:'fa-circle'}"></i></div><div class="flex-1"><div class="font-semibold text-sm">${typeLabel(t)}</div></div><div class="text-lg font-display font-bold">${c}</div></div>`;}).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   ADMIN: USERS
+   ============================================================ */
+function renderAdminUsers() {
+  const users = DB.getList('users');
+  return `
+  <div class="fade-up">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="font-display text-2xl font-bold">Manage Users</h2>
+      <span class="text-sm text-slate-500">${users.length} users</span>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Actions</th></tr></thead>
+      <tbody>${users.map(u=>`<tr>
+        <td class="text-slate-400">${u.id}</td>
+        <td class="font-semibold">${esc(u.name)}</td>
+        <td class="text-sm">${esc(u.email)}</td>
+        <td class="text-sm">${esc(u.phone)}</td>
+        <td><span class="badge ${u.role==='admin'?'bg-red-100 text-red-700':u.role==='provider'?'bg-blue-100 text-blue-700':'bg-green-100 text-green-700'}">${u.role}</span></td>
+        <td>${u.role!=='admin'?`<button class="btn btn-ghost btn-sm" onclick="adminEditUser(${u.id})"><i class="fa-solid fa-pen"></i></button><button class="btn btn-ghost btn-sm text-red-500" onclick="adminDeleteUser(${u.id})"><i class="fa-solid fa-trash"></i></button>`:'-'}</td>
+      </tr>`).join('')}</tbody></table>
+    </div>
+  </div>`;
+}
+
+function adminEditUser(id) {
+  const u = DB.findInList('users', id);
+  if (!u) return;
+  showModal(`
+    <div class="p-6">
+      <h3 class="font-display font-bold text-lg mb-4">Edit User</h3>
+      <div class="space-y-4">
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Name</label><input class="input" id="euName" value="${esc(u.name)}"></div>
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Email</label><input class="input" id="euEmail" value="${esc(u.email)}"></div>
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Phone</label><input class="input" id="euPhone" value="${esc(u.phone)}"></div>
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Role</label>
+          <select class="input" id="euRole"><option value="user" ${u.role==='user'?'selected':''}>Customer</option><option value="provider" ${u.role==='provider'?'selected':''}>Provider</option><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option></select>
+        </div>
+        <div class="flex gap-3"><button class="btn btn-primary flex-1 justify-center" onclick="saveUserEdit(${id})">Save Changes</button><button class="btn btn-ghost flex-1 justify-center" onclick="closeModal()">Cancel</button></div>
+      </div>
+    </div>
+  `);
+}
+
+function saveUserEdit(id) {
+  const name=document.getElementById('euName').value.trim(), email=document.getElementById('euEmail').value.trim(), phone=document.getElementById('euPhone').value.trim(), role=document.getElementById('euRole').value;
+  if (!name||!email) return toast('Name and email required','error');
+  DB.updateInList('users', id, {name,email,phone,role});
+  toast('User updated','success');
+  closeModal();
+  render();
+}
+
+function adminDeleteUser(id) {
+  const u = DB.findInList('users', id);
+  if (!u) return;
+  showModal(`
+    <div class="p-6 text-center">
+      <div class="w-14 h-14 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-2xl mx-auto mb-4"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h3 class="font-display font-bold text-lg mb-2">Delete User?</h3>
+      <p class="text-slate-500 text-sm mb-6">This will permanently delete "${esc(u.name)}" and all their data.</p>
+      <div class="flex gap-3 justify-center"><button class="btn btn-danger" onclick="doDeleteUser(${id})"><i class="fa-solid fa-trash"></i>Delete</button><button class="btn btn-ghost" onclick="closeModal()">Cancel</button></div>
+    </div>
+  `);
+}
+
+function doDeleteUser(id) {
+  DB.removeFromList('users', id);
+  DB.set('appointments', DB.getList('appointments').filter(a=>a.userId!==id));
+  const prov = providerByUser(id);
+  if (prov) { DB.removeFromList('providers', prov.id); DB.set('appointments', DB.getList('appointments').filter(a=>a.providerId!==prov.id)); }
+  toast('User deleted','info');
+  closeModal();
+  render();
+}
+
+/* ============================================================
+   ADMIN: PROVIDERS
+   ============================================================ */
+function renderAdminProviders() {
+  const providers = DB.getList('providers');
+  return `
+  <div class="fade-up">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="font-display text-2xl font-bold">Manage Providers</h2>
+      <button class="btn btn-primary btn-sm" onclick="adminAddProvider()"><i class="fa-solid fa-plus"></i>Add Provider</button>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>ID</th><th>Name</th><th>Service</th><th>Specialization</th><th>Price</th><th>Rating</th><th>Actions</th></tr></thead>
+      <tbody>${providers.map(p=>`<tr>
+        <td class="text-slate-400">${p.id}</td>
+        <td class="font-semibold">${esc(p.name)}</td>
+        <td><span class="badge" style="background:${getServiceColor(p.serviceType)}15;color:${getServiceColor(p.serviceType)}">${typeLabel(p.serviceType)}</span></td>
+        <td>${esc(p.specialization)}</td>
+        <td class="font-semibold">₹${p.price}</td>
+        <td>${starsHTML(p.rating)}</td>
+        <td><button class="btn btn-ghost btn-sm" onclick="adminEditProvider(${p.id})"><i class="fa-solid fa-pen"></i></button><button class="btn btn-ghost btn-sm text-red-500" onclick="adminDeleteProvider(${p.id})"><i class="fa-solid fa-trash"></i></button></td>
+      </tr>`).join('')}</tbody></table>
+    </div>
+  </div>`;
+}
+
+function providerFormHTML(p=null) {
+  const services = DB.getList('services').filter(s=>s.active);
+  return `
+  <div class="p-6">
+    <h3 class="font-display font-bold text-lg mb-4">${p?'Edit':'Add'} Provider</h3>
+    <div class="space-y-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Name</label><input class="input" id="epName" value="${p?esc(p.name):''}"></div>
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Service Type</label><select class="input" id="epType">${services.map(s=>`<option value="${s.type}" ${p&&p.serviceType===s.type?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
+      </div>
+      <div><label class="text-sm font-medium text-slate-700 mb-1 block">Specialization</label><input class="input" id="epSpec" value="${p?esc(p.specialization):''}"></div>
+      <div><label class="text-sm font-medium text-slate-700 mb-1 block">Location</label><input class="input" id="epLoc" value="${p?esc(p.location):''}"></div>
+      <div class="grid grid-cols-3 gap-4">
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Price (₹)</label><input class="input" id="epPrice" type="number" value="${p?p.price:''}"></div>
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Rating</label><input class="input" id="epRating" type="number" step="0.1" min="0" max="5" value="${p?p.rating:'4.5'}"></div>
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Experience</label><input class="input" id="epExp" value="${p?p.experience:''}"></div>
+      </div>
+      <div><label class="text-sm font-medium text-slate-700 mb-1 block">Icon (FontAwesome class)</label><input class="input" id="epIcon" value="${p?p.icon:'fa-briefcase'}"></div>
+      <div class="flex gap-3"><button class="btn btn-primary flex-1 justify-center" onclick="saveProvider(${p?p.id:'null'})">${p?'Save Changes':'Add Provider'}</button><button class="btn btn-ghost flex-1 justify-center" onclick="closeModal()">Cancel</button></div>
+    </div>
+  </div>`;
+}
+
+function adminAddProvider() { showModal(providerFormHTML()); }
+
+function adminEditProvider(id) {
+  const p = DB.findInList('providers', id);
+  if (p) showModal(providerFormHTML(p));
+}
+
+function saveProvider(id) {
+  const name=document.getElementById('epName').value.trim(), serviceType=document.getElementById('epType').value, specialization=document.getElementById('epSpec').value.trim(), location=document.getElementById('epLoc').value.trim(), price=parseInt(document.getElementById('epPrice').value)||0, rating=parseFloat(document.getElementById('epRating').value)||4.5, experience=document.getElementById('epExp').value.trim(), icon=document.getElementById('epIcon').value.trim()||'fa-briefcase';
+  if (!name||!specialization||!location||!price) return toast('Please fill all required fields','error');
+  const color = getServiceColor(serviceType);
+  if (id) {
+    DB.updateInList('providers', id, {name,serviceType,specialization,location,price,rating,experience,icon,color});
+    toast('Provider updated','success');
+  } else {
+    DB.addToList('providers', {name,serviceType,specialization,location,price,rating,experience,icon,color});
+    toast('Provider added','success');
+  }
+  closeModal();
+  render();
+}
+
+function adminDeleteProvider(id) {
+  showModal(`
+    <div class="p-6 text-center">
+      <div class="w-14 h-14 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-2xl mx-auto mb-4"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h3 class="font-display font-bold text-lg mb-2">Delete Provider?</h3>
+      <p class="text-slate-500 text-sm mb-6">This will remove the provider and all their appointments.</p>
+      <div class="flex gap-3 justify-center"><button class="btn btn-danger" onclick="DB.removeFromList('providers',${id});DB.set('appointments',DB.getList('appointments').filter(a=>a.providerId!==${id}));toast('Provider deleted','info');closeModal();render()"><i class="fa-solid fa-trash"></i>Delete</button><button class="btn btn-ghost" onclick="closeModal()">Cancel</button></div>
+    </div>
+  `);
+}
+
+/* ============================================================
+   ADMIN: SERVICES
+   ============================================================ */
+function renderAdminServices() {
+  const services = DB.getList('services');
+  return `
+  <div class="fade-up">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="font-display text-2xl font-bold">Manage Services</h2>
+      <button class="btn btn-primary btn-sm" onclick="adminAddService()"><i class="fa-solid fa-plus"></i>Add Service</button>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      ${services.map(s=>`
+        <div class="card p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-lg" style="background:${s.color}15;color:${s.color}"><i class="fa-solid ${s.icon}"></i></div>
+            <div><h4 class="font-display font-bold">${esc(s.name)}</h4><div class="text-xs text-slate-400">${s.type}</div></div>
+            <span class="ml-auto">${s.active?'<span class="badge bg-green-100 text-green-700">Active</span>':'<span class="badge bg-slate-100 text-slate-500">Inactive</span>'}</span>
+          </div>
+          <p class="text-sm text-slate-500 mb-4">${esc(s.description)}</p>
+          <div class="flex gap-2">
+            <button class="btn btn-ghost btn-sm flex-1 justify-center" onclick="adminEditService(${s.id})"><i class="fa-solid fa-pen"></i>Edit</button>
+            <button class="btn btn-ghost btn-sm flex-1 justify-center" onclick="adminToggleService(${s.id})">${s.active?'<i class="fa-solid fa-eye-slash"></i>Disable':'<i class="fa-solid fa-eye"></i>Enable'}</button>
+            <button class="btn btn-ghost btn-sm text-red-500" onclick="adminDeleteService(${s.id})"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+function serviceFormHTML(s=null) {
+  return `
+  <div class="p-6">
+    <h3 class="font-display font-bold text-lg mb-4">${s?'Edit':'Add'} Service</h3>
+    <div class="space-y-4">
+      <div><label class="text-sm font-medium text-slate-700 mb-1 block">Service Name</label><input class="input" id="esName" value="${s?esc(s.name):''}"></div>
+      <div><label class="text-sm font-medium text-slate-700 mb-1 block">Type (unique key)</label><input class="input" id="esType" value="${s?s.type:''}" ${s?'readonly':''} placeholder="e.g., plumber"></div>
+      <div><label class="text-sm font-medium text-slate-700 mb-1 block">Description</label><textarea class="input" rows="3" id="esDesc">${s?esc(s.description):''}</textarea></div>
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Icon (FontAwesome)</label><input class="input" id="esIcon" value="${s?s.icon:'fa-circle'}"></div>
+        <div><label class="text-sm font-medium text-slate-700 mb-1 block">Color (hex)</label><input class="input" id="esColor" type="color" value="${s?s.color:'#0d9488'}"></div>
+      </div>
+      <div class="flex gap-3"><button class="btn btn-primary flex-1 justify-center" onclick="saveService(${s?s.id:'null'})">${s?'Save':'Add Service'}</button><button class="btn btn-ghost flex-1 justify-center" onclick="closeModal()">Cancel</button></div>
+    </div>
+  </div>`;
+}
+
+function adminAddService() { showModal(serviceFormHTML()); }
+function adminEditService(id) { const s=DB.findInList('services',id); if(s) showModal(serviceFormHTML(s)); }
+
+function saveService(id) {
+  const name=document.getElementById('esName').value.trim(), type=document.getElementById('esType').value.trim().toLowerCase().replace(/\s+/g,'_'), description=document.getElementById('esDesc').value.trim(), icon=document.getElementById('esIcon').value.trim()||'fa-circle', color=document.getElementById('esColor').value;
+  if (!name||!type||!description) return toast('Please fill all fields','error');
+  if (id) { DB.updateInList('services', id, {name,description,icon,color}); toast('Service updated','success'); }
+  else { if(DB.getList('services').some(s=>s.type===type)) return toast('Service type must be unique','error'); DB.addToList('services', {name,type,description,icon,color,active:true}); toast('Service added','success'); }
+  closeModal(); render();
+}
+
+function adminToggleService(id) { const s=DB.findInList('services',id); if(s){DB.updateInList('services',id,{active:!s.active});toast(`Service ${s.active?'disabled':'enabled'}`,'info');render();} }
+function adminDeleteService(id) { showModal(`<div class="p-6 text-center"><div class="w-14 h-14 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-2xl mx-auto mb-4"><i class="fa-solid fa-triangle-exclamation"></i></div><h3 class="font-display font-bold text-lg mb-2">Delete Service?</h3><p class="text-slate-500 text-sm mb-6">This will remove the service and its providers.</p><div class="flex gap-3 justify-center"><button class="btn btn-danger" onclick="doDeleteService(${id})"><i class="fa-solid fa-trash"></i>Delete</button><button class="btn btn-ghost" onclick="closeModal()">Cancel</button></div></div>`); }
+function doDeleteService(id) { const s=DB.findInList('services',id); if(s){DB.removeFromList('services',id);DB.set('providers',DB.getList('providers').filter(p=>p.serviceType!==s.type));} toast('Service deleted','info');closeModal();render(); }
+
+/* ============================================================
+   ADMIN: ALL APPOINTMENTS
+   ============================================================ */
+function renderAdminAppointments() {
+  const appts = DB.getList('appointments').sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const providers = DB.getList('providers');
+  const users = DB.getList('users');
+  return `
+  <div class="fade-up">
+    <h2 class="font-display text-2xl font-bold mb-6">All Appointments</h2>
+    ${appts.length?`<div class="table-wrap"><table><thead><tr><th>ID</th><th>Customer</th><th>Provider</th><th>Date</th><th>Time</th><th>Payment</th><th>Status</th><th>Admin Actions</th></tr></thead><tbody>${appts.map(a=>{const p=providers.find(x=>x.id===a.providerId);const u=users.find(x=>x.id===a.userId);return `<tr><td class="font-mono text-xs">${a.bookingId}</td><td>${u?esc(u.name):'N/A'}</td><td>${p?esc(p.name):'N/A'}</td><td>${fmtDate(a.date)}</td><td>${fmtTime(a.time)}</td><td class="text-xs">${a.paymentMethod==='at_location'?'At Location':'Cash'}</td><td>${statusBadge(a.status)}</td><td><select class="input py-1 px-2 text-xs w-auto" onchange="adminChangeStatus(${a.id},this.value)"><option value="pending" ${a.status==='pending'?'selected':''}>Pending</option><option value="confirmed" ${a.status==='confirmed'?'selected':''}>Confirmed</option><option value="rejected" ${a.status==='rejected'?'selected':''}>Rejected</option><option value="completed" ${a.status==='completed'?'selected':''}>Completed</option></select></td></tr>`;}).join('')}</tbody></table></div>`:'<div class="text-center py-16 text-slate-400"><i class="fa-solid fa-calendar-xmark text-4xl mb-3"></i><p>No appointments yet.</p></div>'}
+  </div>`;
+}
+
+function adminChangeStatus(id, status) {
+  DB.updateInList('appointments', id, {status});
+  toast(`Appointment status changed to ${status}`,'success');
+  render();
+}
+
+/* ============================================================
+   ADMIN: SERVICE REQUESTS
+   ============================================================ */
+function renderAdminRequests() {
+  const requests = DB.getList('serviceRequests').sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  return `
+  <div class="fade-up">
+    <h2 class="font-display text-2xl font-bold mb-6">Service Requests</h2>
+    ${requests.length?`<div class="space-y-4">${requests.map(r=>`
+      <div class="card p-5">
+        <div class="flex items-start justify-between mb-3">
+          <div>
+            <h4 class="font-display font-bold text-lg">${esc(r.name)}</h4>
+            <div class="text-sm text-slate-500">Type: <code class="bg-slate-100 px-1 rounded">${esc(r.type)}</code> &bull; by ${esc(r.userName)} (${esc(r.userEmail)})</div>
+            <div class="text-xs text-slate-400 mt-1">${new Date(r.createdAt).toLocaleString()}</div>
+          </div>
+          ${statusBadge(r.status)}
+        </div>
+        <p class="text-sm text-slate-600 mb-2">${esc(r.description)}</p>
+        ${r.reason?`<p class="text-sm text-slate-500 mb-3"><strong>Reason:</strong> ${esc(r.reason)}</p>`:''}
+        ${r.status==='pending'?`<div class="flex gap-2"><button class="btn btn-primary btn-sm" onclick="adminHandleRequest(${r.id},'approve')"><i class="fa-solid fa-check"></i>Approve & Add Service</button><button class="btn btn-danger btn-sm" onclick="adminHandleRequest(${r.id},'reject')"><i class="fa-solid fa-xmark"></i>Reject</button></div>`:''}
+      </div>
+    `).join('')}</div>`:'<div class="text-center py-16 text-slate-400"><i class="fa-solid fa-inbox text-4xl mb-3"></i><p>No service requests.</p></div>'}
+  </div>`;
+}
+
+function adminHandleRequest(id, action) {
+  const r = DB.findInList('serviceRequests', id);
+  if (!r) return;
+  if (action === 'approve') {
+    const colors = ['#0d9488','#f97316','#ec4899','#3b82f6','#8b5cf6','#06b6d4','#ef4444','#eab308'];
+    const color = colors[Math.floor(Math.random()*colors.length)];
+    DB.addToList('services', {name:r.name, type:r.type, description:r.description, icon:r.icon||'fa-circle', color, active:true});
+    DB.updateInList('serviceRequests', id, {status:'approved'});
+    sendEmail(r.userEmail, `Service Request Approved — ${r.name}`, `Dear ${r.userName},\n\nGreat news! Your requested service "${r.name}" has been approved and added to BookEase.\n\nYou can now browse providers and book appointments for this service.\n\nThank you for helping us improve!`);
+    toast(`Service "${r.name}" added successfully!`,'success');
+  } else {
+    DB.updateInList('serviceRequests', id, {status:'rejected'});
+    sendEmail(r.userEmail, `Service Request Update — ${r.name}`, `Dear ${r.userName},\n\nUnfortunately, your service request for "${r.name}" could not be approved at this time.\n\nThank you for your suggestion.`);
+    toast('Service request rejected','info');
+  }
+  render();
+}
+
+/* ============================================================
+   INITIALIZATION
+   ============================================================ */
+function init() {
+  seedData();
+  const saved = DB.get('currentUser');
+  if (saved) S.user = saved;
+  render();
+}
+
+// Close sidebar on outside click (mobile)
+document.addEventListener('click', (e) => {
+  const sb = document.getElementById('sidebar');
+  if (window.innerWidth < 768 && sb.classList.contains('open') && !sb.contains(e.target) && !e.target.closest('.hamburger')) {
+    sb.classList.remove('open');
+  }
+});
+
+// Keyboard shortcut for search
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+    e.preventDefault();
+    const si = document.getElementById('searchInput');
+    if (si) si.focus();
+    else if (S.user) navigate('search');
+  }
+});
+
+init();
+</script>
+</body>
+</html>
